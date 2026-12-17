@@ -198,7 +198,8 @@ def make_handler(app):
             origin = self.headers.get('Origin')
             if origin and origin != 'http://'+self.headers.get('Host', ''):
                 return self.send_json(403, {'error': 'Chỉ chấp nhận thao tác từ dashboard cùng địa chỉ'})
-            if urlparse(self.path).path != '/api/suction':
+            path = urlparse(self.path).path
+            if path not in ('/api/suction', '/api/buzzer'):
                 return self.send_json(404, {'error': 'Không có API này'})
             try:
                 length = int(self.headers.get('Content-Length', '0'))
@@ -207,7 +208,10 @@ def make_handler(app):
                 body = json.loads(self.rfile.read(length))
                 if not isinstance(body, dict):
                     raise ValueError('Yêu cầu phải là object JSON')
-                command = app.service.set_suction(body.get('enabled'))
+                if path == '/api/buzzer':
+                    command = app.service.set_buzzer(body.get('enabled'))
+                else:
+                    command = app.service.set_suction(body.get('enabled'))
                 self.send_json(202, {'command': command})
             except (ValueError, TypeError) as e:
                 self.send_json(400, {'error': str(e)})
