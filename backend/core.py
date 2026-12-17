@@ -47,6 +47,7 @@ def normalise_telemetry(data):
         'dust_full': data.get('dust_full') if valid_dust else None,
         'dust_valid': valid_dust,
         'suction_enabled': data['suction_enabled'],
+        'buzzer_enabled': data.get('buzzer_enabled') if type(data.get('buzzer_enabled')) is bool else None,
         'sensor_model': str(data.get('sensor_model', 'unknown'))[:32],
         'simulation': data.get('simulation') is True,
     }
@@ -188,12 +189,14 @@ class RobotService:
                 if self.command and self.command['status'] == 'pending' and cmd_id == self.command['command_id']:
                     if boot != self.command['target_boot_id']:
                         return
-                    if data.get('result') == 'applied' and data['suction_enabled'] == self.command['enabled']:
+                    if data.get('result') == 'applied' and data.get({'set_suction': 'suction_enabled', 'set_buzzer': 'buzzer_enabled'}[self.command['action']]) == self.command['enabled']:
                         self.command['status'] = 'applied'
                     else:
                         self.command['status'] = 'rejected'
                 if self.latest and self.latest['boot_id'] == boot:
                     self.latest = dict(self.latest, suction_enabled=data['suction_enabled'])
+                    if type(data.get('buzzer_enabled')) is bool:
+                        self.latest['buzzer_enabled'] = data['buzzer_enabled']
             elif suffix == 'event':
                 if retained:
                     return
@@ -246,6 +249,14 @@ class RobotService:
             }
 
     def set_suction(self, enabled):
+        return self.set_actuator('set_suction', enabled)
+
+    def set_buzzer(self, enabled):
+        return self.set_actuator('set_buzzer', enabled)
+
+    def set_actuator(self, action, enabled):
+        if action not in ('set_suction', 'set_buzzer'):
+            raise ValueError('Unsupported action')
         if type(enabled) is not bool:
             raise ValueError('enabled must be true or false')
         with self.lock:
@@ -254,7 +265,9 @@ class RobotService:
                 raise RuntimeError('Thiết bị chưa có dữ liệu mới hoặc đã mất kết nối.')
             if self.command and self.command['status'] == 'pending':
                 raise RuntimeError('Lệnh trước đang chờ ESP xác nhận.')
-            command = {'command_id': uuid.uuid4().hex, 'action': 'set_suction',
+            if action == 'set_buzzer' and (not self.latest or self.latest['boot_id'] != self.current_boot or type(self.latest.get('buzzer_enabled')) is not bool):
+                raise RuntimeError('Firmware chưa gửi trạng thái buzzer.')
+            command = {'command_id': uuid.uuid4().hex, 'action': action,
                        'enabled': enabled, 'target_boot_id': self.current_boot}
             self.command = {**command, 'created_at': self.clock(), 'status': 'pending'}
             if self.publisher is None or not self.publisher(command):
