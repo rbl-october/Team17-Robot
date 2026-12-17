@@ -9,21 +9,28 @@ async function update(){try{const s=await api('/api/state');const t=s.telemetry;
 $('connection').textContent=s.device_online?'Robot trực tuyến':s.broker_connected?'Robot ngoại tuyến':'Mất kết nối MQTT';$('connection').className='badge'+(s.device_online?' online':'');
 $('notice').textContent=s.device_online?(t?.simulation?'Chế độ mô phỏng Wokwi · Đang nhận dữ liệu trực tiếp.':'Đang nhận dữ liệu thiết bị.'):'Robot chưa kết nối. Vui lòng kiểm tra kết nối thiết bị.';
 $('on').disabled=$('off').disabled=posting||!s.device_online||s.command?.status==='pending';
+const buzzerKnown=s.device_online&&typeof t?.buzzer_enabled==='boolean';
+const busy=posting||!s.device_online||s.command?.status==='pending';
+$('buzzer-on').disabled=busy||!buzzerKnown||t.buzzer_enabled;
+$('buzzer-off').disabled=busy||!buzzerKnown||!t.buzzer_enabled;
+$('buzzer').textContent=buzzerKnown?(t.buzzer_enabled?'Đang phát còi':'Đang tắt'):'Chưa xác nhận';
+$('buzzer-command').textContent=!buzzerKnown?'Chưa nhận trạng thái buzzer.':s.command?.action==='set_buzzer'?(commandNames[s.command.status]||s.command.status):'Sẵn sàng.';
 $('suction').textContent=s.device_online&&t?(t.suction_enabled?'Đã đặt BẬT':'Đã đặt TẮT'):'Chưa xác nhận';
 $('temperature').textContent=s.device_online&&t?.temperature_valid?`${Number(t.temperature_c).toFixed(1)} °C`:'— °C';
 $('sensor').textContent=t?`${t.sensor_model} · ${!s.device_online?'Dữ liệu cũ':t.temperature_valid?'Hoạt động':'Không có số đo hợp lệ'}`:'Chưa có dữ liệu';
 $('updated').textContent='Cập nhật lần cuối: '+time(t?.received_at_ms);
 $('dust').textContent=s.device_online&&t?.dust_valid?(t.dust_full?'Đầy — cần kiểm tra':'Chưa đầy'):'Chưa có số đo hợp lệ';
 $('distance').textContent='Khoảng cách đến bề mặt bụi: '+(s.device_online&&t?.dust_valid?Number(t.dust_distance_cm).toFixed(1)+' cm':'—');
-$('command').textContent=s.command?`${commandNames[s.command.status]||s.command.status}`:'Chưa gửi lệnh.';
+$('command').textContent=s.command&&s.command.action!=='set_buzzer'?`${commandNames[s.command.status]||s.command.status}`:'Chưa gửi lệnh.';
 $('storage').textContent=s.storage.mode==='firebase'?(s.storage.error?'Lỗi đồng bộ Firebase':s.storage.last_sync_ms?'Firebase đã đồng bộ':'Firebase · Chờ đồng bộ'):'Lưu trữ cục bộ';
 $('counts').textContent=`Bản ghi: ${s.storage.total} · Đã đồng bộ: ${s.storage.synced}`;
 $('storage-error').textContent=s.storage.error||(s.storage.mode==='firebase'?'Đồng bộ thành công gần nhất: '+time(s.storage.last_sync_ms):'Chưa bật đồng bộ Firebase.');
 $('zalo').textContent=s.zalo.enabled?(s.zalo.error||'Thông báo Zalo đã bật.'):'Thông báo Zalo đã tắt. Cảnh báo vẫn được lưu.';
 $('alerts').replaceChildren();if(!s.alerts.length){const li=document.createElement('li');li.textContent='Chưa có cảnh báo.';$('alerts').append(li);}for(const a of s.alerts){const li=document.createElement('li');li.textContent=`${time(a.created_at_ms)} — ${a.message} [${alertNames[a.status]||a.status}]${a.detail?' — '+a.detail:''}`;$('alerts').append(li);}
-}catch(e){$('connection').textContent='Máy chủ ngoại tuyến';$('connection').className='badge';$('notice').textContent='Không thể cập nhật dữ liệu. Vui lòng kiểm tra kết nối máy chủ.';$('on').disabled=$('off').disabled=true;$('temperature').textContent='— °C';$('suction').textContent='Chưa xác nhận';$('dust').textContent='Chưa có số đo hợp lệ';$('distance').textContent='Khoảng cách đến bề mặt bụi: —';$('sensor').textContent='Không thể cập nhật cảm biến';}}
-async function command(enabled){posting=true;$('on').disabled=$('off').disabled=true;try{await api('/api/suction',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled})});}catch(e){alert(e.message);}finally{posting=false;await update();}}
+}catch(e){$('connection').textContent='Máy chủ ngoại tuyến';$('connection').className='badge';$('notice').textContent='Không thể cập nhật dữ liệu. Vui lòng kiểm tra kết nối máy chủ.';$('on').disabled=$('off').disabled=$('buzzer-on').disabled=$('buzzer-off').disabled=true;$('buzzer').textContent='Chưa xác nhận';$('buzzer-command').textContent='Mất kết nối máy chủ.';$('temperature').textContent='— °C';$('suction').textContent='Chưa xác nhận';$('dust').textContent='Chưa có số đo hợp lệ';$('distance').textContent='Khoảng cách đến bề mặt bụi: —';$('sensor').textContent='Không thể cập nhật cảm biến';}}
+async function command(enabled, actuator='suction'){if(posting)return;posting=true;$('on').disabled=$('off').disabled=$('buzzer-on').disabled=$('buzzer-off').disabled=true;try{await api('/api/'+actuator,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled})});}catch(e){alert(e.message);}finally{posting=false;await update();}}
 $('on').onclick=()=>command(true);$('off').onclick=()=>command(false);
+$('buzzer-on').onclick=()=>command(true,'buzzer');$('buzzer-off').onclick=()=>command(false,'buzzer');
 function drawChart(rows){const svg=$('chart');svg.replaceChildren();const NS='http://www.w3.org/2000/svg';function node(tag,attrs,text){const n=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs))n.setAttribute(k,v);if(text!==undefined)n.textContent=text;svg.append(n);return n;}
 const valid=rows.filter(r=>r.temperature_valid&&Number.isFinite(r.temperature_c));if(!valid.length){node('text',{x:40,y:110,fill:'#526b77','font-size':22},'Chưa có dữ liệu nhiệt độ.');return;}
 const lo=Math.floor(Math.min(...valid.map(r=>r.temperature_c)))-1,hi=Math.ceil(Math.max(...valid.map(r=>r.temperature_c)))+1;
