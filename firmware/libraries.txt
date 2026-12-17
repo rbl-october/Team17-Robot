@@ -1,0 +1,4 @@
+# Team17: WiFi is built into the ESP32 Arduino core.
+PubSubClient@2.8.0
+ArduinoJson@7.4.3
+DHT sensor library for ESPx@1.19.0

@@ -1,0 +1,6 @@
+.env
+service-account*.json
+*.sqlite3*
+.venv/
+.pio/
+__pycache__/

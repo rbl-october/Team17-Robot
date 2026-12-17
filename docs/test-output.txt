@@ -1,0 +1,32 @@
+test_bad_numeric_payload_rejected (test_core.PipelineTests.test_bad_numeric_payload_rejected) ... ok
+test_cloud_outbox_marking (test_core.PipelineTests.test_cloud_outbox_marking) ... ok
+test_disabled_zalo_is_labelled_disabled (test_core.PipelineTests.test_disabled_zalo_is_labelled_disabled) ... ok
+test_dust_alert_on_transition_only_and_cooldown (test_core.PipelineTests.test_dust_alert_on_transition_only_and_cooldown) ... ok
+test_invalid_dust_is_not_clear (test_core.PipelineTests.test_invalid_dust_is_not_clear) ... ok
+test_invalid_temperature_is_not_zero (test_core.PipelineTests.test_invalid_temperature_is_not_zero) ... ok
+test_malformed_command (test_core.PipelineTests.test_malformed_command) ... ok
+test_offline_and_stale_reject_commands (test_core.PipelineTests.test_offline_and_stale_reject_commands) ... ok
+test_relay_ack_correlates_id_and_value (test_core.PipelineTests.test_relay_ack_correlates_id_and_value) ... ok
+test_restart_invalidates_pending_command (test_core.PipelineTests.test_restart_invalidates_pending_command) ... ok
+test_retained_does_not_create_fresh_data_or_alert (test_core.PipelineTests.test_retained_does_not_create_fresh_data_or_alert) ... ok
+test_sensor_to_history_and_no_duplicate_sample (test_core.PipelineTests.test_sensor_to_history_and_no_duplicate_sample) ... ok
+test_stuck_event_unique_and_no_automatic_claim (test_core.PipelineTests.test_stuck_event_unique_and_no_automatic_claim) ... ok
+test_timeout_does_not_claim_success (test_core.PipelineTests.test_timeout_does_not_claim_success) ... ok
+sys_interval is deprecated, use 'plugins' to define configuration
+/home/agent/.local/lib/python3.12/site-packages/passlib/utils/__init__.py:854: DeprecationWarning: 'crypt' is deprecated and slated for removal in Python 3.13
+  from crypt import crypt as _crypt
+test_01_web_to_mqtt_to_fake_esp_to_web (test_end_to_end.EndToEndTests.test_01_web_to_mqtt_to_fake_esp_to_web) ... ok
+test_02_sensor_to_history_and_dust_alert (test_end_to_end.EndToEndTests.test_02_sensor_to_history_and_dust_alert) ... ok
+test_03_dashboard (test_end_to_end.EndToEndTests.test_03_dashboard) ... ok
+test_04_browser_optional (test_end_to_end.EndToEndTests.test_04_browser_optional) ... skipped 'Set TEST_BROWSER=1 to run Chromium checks'
+MQTT disconnected; reconnect scheduled
+test_firebase_retry_uses_same_record_key (test_integrations.IntegrationContractTests.test_firebase_retry_uses_same_record_key) ... ok
+test_zalo_error_does_not_leak_token (test_integrations.IntegrationContractTests.test_zalo_error_does_not_leak_token) ... ok
+test_zalo_exact_body_and_success (test_integrations.IntegrationContractTests.test_zalo_exact_body_and_success) ... ok
+test_original_parts_preserved_and_ground_fixed (test_merge_layout.MergeLayoutTests.test_original_parts_preserved_and_ground_fixed) ... ok
+test_shared_firmware_pin_map_and_functions (test_merge_layout.MergeLayoutTests.test_shared_firmware_pin_map_and_functions) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 1.052s
+
+OK (skipped=1)

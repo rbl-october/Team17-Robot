@@ -1,0 +1,13 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "team17": {
+      "robot01-bao-a7f3": {
+        "history": {
+          ".indexOn": ["received_at_ms"]
+        }
+      }
+    }
+  }
+}
